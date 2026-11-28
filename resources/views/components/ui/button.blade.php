@@ -49,7 +49,6 @@ $sizes = [
 
 <button
     type="{{ $type }}"
-
     {{ $attributes->merge([
 
         'class' =>
@@ -63,7 +62,6 @@ $sizes = [
         .' '.$sizes[$size]
 
     ]) }}
-
 >
 
     {{ $slot }}
