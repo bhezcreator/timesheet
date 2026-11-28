@@ -2,9 +2,9 @@
     <!-- En-tête avec bienvenue -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-3 sm:gap-4">
         <div class="flex-1 min-w-0">
-            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate">
+            <h3 class="text-lg font-bold text-gray-900 truncate">
                 Tableau de bord personnel
-            </h1>
+            </h3>
             <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-gray-600 truncate">
                 Bienvenue {{ $user->name ?? 'Utilisateur' }} ! Voici votre résumé d'activité
             </p>

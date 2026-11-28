@@ -198,10 +198,11 @@
 
     <!-- ===== LOADING OVERLAY ===== -->
     <div id="loader" class="loader-overlay">
-        <!-- Logo -->
+        <!-- Logo 
         <div class="loader-logo">
             <img src="{{ asset('images/logo.jpg') }}" alt="CNRSC ASBL">
-        </div>
+        </div> 
+        -->
 
         <!-- Spinner -->
         <div class="loader-spinner"></div>
@@ -212,20 +213,9 @@
         <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <!-- Logo CNRSC -->
-                <div class="w-14 h-14 rounded-xl overflow-hidden shadow-md">
-                    <img src="{{ asset('images/logo.jpg') }}"
+                <img src="{{ asset('images/cnrsc.jpg') }}"
                         alt="Logo CNRSC"
-                        class="w-full h-full object-cover">
-                </div>
-
-                <div>
-                    <h1 class="font-bold text-xl" style="color: var(--cnrsc-green);">
-                        CNRSC  <span class="text-red-600 font-light">ASBL</span>
-                    </h1>
-                    <p class="text-xs" class="text-[10px] sm:text-xs text-gray-500;">
-                        Gestion intelligente du temps
-                    </p>
-                </div>
+                        class="w-40 h-16 rounded-xl overflow-hidden shadow-md">
             </div>
 
             @if(Route::has('login'))

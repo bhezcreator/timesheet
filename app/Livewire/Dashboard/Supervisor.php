@@ -15,7 +15,7 @@ class Supervisor extends Component
 {
     public $user;
 
-    public $teamMembers = [];
+    private $teamMembers = [];
 
     public $pendingReports = 0;
 
@@ -23,7 +23,7 @@ class Supervisor extends Component
 
     public $validationRate = 0;
 
-    public $teamStats = [
+    private $teamStats = [
         'total_activities' => 0,
         'total_hours' => 0,
         'submitted_reports' => 0,
@@ -32,11 +32,11 @@ class Supervisor extends Component
         'pending_reports' => 0,
     ];
 
-    public $recentActivities = [];
+    private $recentActivities = [];
 
-    public $reportsByStatus = [];
+    private $reportsByStatus = [];
 
-    public $topPerformers = [];
+    private $topPerformers = [];
 
     public function mount()
     {
@@ -79,14 +79,14 @@ class Supervisor extends Component
                     ->where('name', '!=', 'Admin');
             })
             ->where('id', '!=', $this->user->id)
-            ->limit(5)
+            ->limit(10)
             ->get(['id', 'name', 'email'])
             ->toArray();
 
         // Si aucun membre d'équipe, on prend quelques utilisateurs pour la démo
         if (empty($this->teamMembers)) {
             $this->teamMembers = User::where('id', '!=', $this->user->id)
-                ->limit(5)
+                ->limit(10)
                 ->get(['id', 'name', 'email'])
                 ->toArray();
         }
@@ -266,7 +266,7 @@ class Supervisor extends Component
                     ->whereYear('activity_date', Carbon::now()->year);
             }], 'duration')
             ->orderBy('activities_count', 'desc')
-            ->limit(5)
+            ->limit(10)
             ->get()
             ->map(function ($user) {
                 return [

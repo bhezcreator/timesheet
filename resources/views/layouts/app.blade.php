@@ -39,8 +39,7 @@
                         </div>
 
                         <div>
-                            <h1 class="font-bold text-lg sm:text-xl text-black-800">
-                                CNRSC <span class="text-red-600 font-light">ASBL</span>
+                            <h1 class="font-bold text-lg sm:text-xl text-black-800">CNRSC<span class="text-red-600 text-sm font-bold">ASBL</span>
                             </h1>
                             <p class="text-[10px] sm:text-xs text-gray-500">
                                 Gestion intelligente du temps
@@ -61,15 +60,15 @@
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                         <livewire:layout.mobile-menu />
 
-                        <div class="hidden md:block min-w-0">
+                        <div class="hidden md:block min-w-0 text-lg">
                             @if(isset($header))
                                 <div class="truncate">
                                     {{ $header }}
                                 </div>
                             @else
-                                <h2 class="text-base sm:text-xl font-semibold truncate">
+                                <h3 class="text-base sm:text-xl font-semibold truncate">
                                     Tableau de bord
-                                </h2>
+                                </h3>
                             @endif
                         </div>
                     </div>

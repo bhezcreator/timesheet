@@ -171,10 +171,10 @@
 <body class="antialiased bg-gray-50">
         <!-- ===== LOADING OVERLAY ===== -->
     <div id="loader" class="loader-overlay">
-        <!-- Logo -->
+        <!-- Logo 
         <div class="loader-logo">
             <img src="{{ asset('images/logo.jpg') }}" alt="CNRSC ASBL">
-        </div>
+        </div> -->
 
         <!-- Spinner -->
         <div class="loader-spinner"></div>
