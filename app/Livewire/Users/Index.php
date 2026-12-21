@@ -158,7 +158,7 @@ class Index extends Component
 
     public function mount()
     {
-        // 1. Nettoyer le mot de passe en mémoire
+        // Nettoyer le mot de passe en mémoire
         $this->password = '';
 
         $this->offices = Office::where('is_active', true)->get();
@@ -181,13 +181,13 @@ class Index extends Component
 
     public function render()
     {
-        // 1. Nettoyage et validation de la recherche
+        // Nettoyage et validation de la recherche
         $searchTerm = trim($this->search);
         $searchTerm = preg_replace('/[^\p{L}\p{N}\s\-_.@]/u', '', $searchTerm);
 
-        // 2. Construction sécurisée avec bindings
+        // Construction sécurisée avec bindings
         $users = User::query()
-            ->with(['supervisor', 'roles'])
+            ->with(['supervisor', 'roles','office'])
             ->when(! empty($searchTerm), function ($query) use ($searchTerm) {
                 $query->where(function ($q) use ($searchTerm) {
                     $q->where('name', 'LIKE', '%' . $searchTerm . '%')
@@ -197,9 +197,9 @@ class Index extends Component
                 });
             })
             ->latest()
-            ->paginate(10);
+            ->paginate(3);
 
-        // 4. Sécurisation des superviseurs
+        // Sécurisation des superviseurs
         $supervisors = User::query()
             ->where('is_active', true)
             ->whereHas('roles', function ($q) {
@@ -235,7 +235,7 @@ class Index extends Component
 
         $user = User::findOrFail($id);
         $this->userId = $user->id;
-        $this->office_id = $user->office_id;
+        $this->officeId = $user->office_id;
         $this->num_order = $user->num_order;
         $this->name = $user->name;
         $this->first_name = $user->first_name;
@@ -295,11 +295,6 @@ class Index extends Component
             $this->checkPermissionOrFail('utilisateurs.creer');
             $this->validate();
 
-            // Vérification des cycles de supervision
-            if ($this->supervisor_id) {
-                $this->validateSupervisorCycle($this->supervisor_id);
-            }
-
             $user = User::create([
                 'office_id' => $this->officeId,
                 'num_order' => trim($this->num_order),
@@ -336,28 +331,44 @@ class Index extends Component
 
     protected function validateSupervisorCycle(int $supervisorId): void
     {
-        // Empêcher un utilisateur d'être son propre superviseur
-        if ($this->userId && $supervisorId === $this->userId) {
+        $userId = $this->userId ?? Auth::id();
+
+        if ($userId === null) {
+            throw new \LogicException('Impossible de vérifier la hiérarchie : utilisateur non défini.');
+        }
+
+        $userId = (int) $userId;
+
+        // Un utilisateur ne peut pas être son propre superviseur
+        if ($supervisorId === $userId) {
             throw ValidationException::withMessages([
                 'supervisor_id' => ['Un utilisateur ne peut pas être son propre superviseur.'],
             ]);
         }
 
-        // Vérifier les cycles de supervision (boucles)
         $visited = [];
         $currentId = $supervisorId;
-        $userId = $this->userId ?? Auth::id();
 
-        while ($currentId && ! in_array($currentId, $visited)) {
+        while ($currentId !== null) {
             if ($currentId === $userId) {
                 throw ValidationException::withMessages([
                     'supervisor_id' => ['Cette configuration créerait une boucle de supervision.'],
                 ]);
             }
 
-            $visited[] = $currentId;
-            $supervisor = User::find($currentId);
-            $currentId = $supervisor?->supervisor_id;
+            if (isset($visited[$currentId])) {
+                // Boucle préexistante en base, sans rapport avec l'utilisateur courant
+                \Log::warning('Boucle de supervision préexistante détectée', [
+                    'user_id' => $userId,
+                    'node_id' => $currentId,
+                ]);
+                break;
+            }
+
+            $visited[$currentId] = true;
+
+            $next = User::whereKey($currentId)->value('supervisor_id');
+            $currentId = $next !== null ? (int) $next : null;
         }
     }
 
@@ -435,21 +446,24 @@ class Index extends Component
         try {
             DB::transaction(function () use ($userId) {
                 $user = User::findOrFail($userId);
-                
-                // Réinitialiser le mot de passe à 00000000
-                $user->password = Hash::make('00000000');
+
+                // Générer un mot de passe aléatoire (8 caractères, lettres, chiffres, symboles)
+                $newPassword = Str::password(8);
+
+                $user->password = Hash::make($newPassword);
+                $user->must_change_password = true; // optionnel, voir plus bas
                 $user->save();
-                
-                // Optionnel : Logger l'action
+
+                // Logger l'action (sans jamais logger le mot de passe)
                 Log::info('Mot de passe réinitialisé', [
-                    'user_id' => $userId,
+                    'user_id'  => $userId,
                     'user_name' => $user->name,
                     'reset_by' => auth()->id(),
-                    'reset_at' => now()
+                    'reset_at' => now(),
                 ]);
-                
-                // Optionnel : Envoyer une notification par email
-                $user->notify(new PasswordResetNotification('00000000'));
+
+                // Envoyer le mot de passe généré à l'utilisateur
+                $user->notify(new PasswordResetNotification($newPassword));
             });
             
             // Message de succès

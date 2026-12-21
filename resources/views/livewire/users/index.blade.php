@@ -8,14 +8,14 @@
     <div class="w-full pt-0">
         <!-- Alertes de session -->
         @if(session('success'))
-            <x-ui.alert type="success" class="mb-4 mt-8">
+            <x-ui.alert type="success" class="mb-4 mt-4">
                 {{ session('success') }}
             </x-ui.alert>
             <br>
         @endif
 
         @error('permission')
-            <x-ui.alert type="error" class="mb-4 mt-8">
+            <x-ui.alert type="error" class="mb-4 mt-4">
                 {{ $message }}
             </x-ui.alert>
             <br>
@@ -23,7 +23,7 @@
 
         <!-- Tableau principal ou État vide -->
         @if(!$users->count() And empty($search))
-                    <!-- État vide par défaut -->
+            <!-- État vide par défaut -->
             <x-ui.empty-state title="Aucun agent trouvé" description="Enregistrez vos collaborateurs et affectez leurs rôles de sécurité." icon="las la-users">
                 <x-slot:action>
                     <x-ui.button wire:click="openModal">
@@ -32,7 +32,7 @@
                 </x-slot:action>
             </x-ui.empty-state>
         @else
-            <x-ui.table :columns="['N°', 'Matricule', 'Personnel', 'Poste / Fonction', 'Superviseur', 'Rôles d\'accès', 'Statut', 'Actions']">
+            <x-ui.table :columns="['N°', 'Matricule', 'Personnel', 'Fonction', 'Superviseur', 'Bureau', 'Rôles d\'accès', 'Statut', 'Actions']">
                 <x-slot:header>
                     <!-- En-tête de section -->
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -92,6 +92,11 @@
                             <!-- Responsable hiérarchique -->
                             <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">
                                 {{ $user->supervisor ? $user->supervisor->first_name . ' ' . $user->supervisor->name : '-' }}
+                            </td>
+
+                            <!-- Bureau -->
+                            <td class="px-6 py-4 text-sm text-gray-700 font-medium">
+                                {{ $user->office?->name }}
                             </td>
 
                             <!-- Badges des Rôles affectés -->

@@ -86,7 +86,7 @@ class Index extends Component
                 'string',
                 'max:255',
                 'min:3',
-                'regex:/^[a-z0-9\-\._ a-zàâäéèêëîïôöùûüç;:!,?ÂÆÇÈÉÊËÎÏÔŒÙÛÜ@\'"]+$/i', // Caractères autorisés
+                new SecureString
             ],
 
             'description' => [
@@ -240,9 +240,10 @@ class Index extends Component
 
         // 3. Sécurisation des managers
         $managers = User::query()
+            ->role('manager')
             ->where('is_active', true)
             ->orderBy('name')
-            ->limit(100) // Limitation
+            ->limit(100)
             ->get();
 
         return view('livewire.projects.index', [

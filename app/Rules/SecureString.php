@@ -14,26 +14,34 @@ class SecureString implements ValidationRule
             ? __('validation.attributes.' . $attribute)
             : $attribute;
 
-        // 1. Protection XSS
-        if (preg_match('/<script|javascript:|onclick|onerror/i', $value)) {
+        if (! is_string($value)) {
+            $fail("Le champ {$attributeName} doit être une chaîne de caractères.");
+            return;
+        }
+
+        $value = trim($value);
+
+        // 1. Protection XSS (en complément de la liste blanche ci-dessous)
+        if (preg_match('/<\s*\/?\s*(script|iframe|object|embed)|javascript\s*:|data\s*:text\/html|on\w+\s*=/i', $value)) {
             $fail("Le champ {$attributeName} contient du code ou des scripts non autorisés.");
             return;
         }
 
-        $clean = strip_tags(trim($value));
+        // 2. Liste blanche Unicode :
+        //    lettres (avec accents), marques, chiffres, espaces, sauts de ligne,
+        //    ponctuation courante, apostrophes et guillemets typographiques
+        $pattern = '/^[\p{L}\p{M}\p{N}\p{Zs}\r\n\t'
+            . '\-._;:!,?@()\/%&+#°'
+            . '\'"’‘“”«»'
+            . ']+$/uD';
 
-        // 2. Validation - \R à l'extérieur de la classe
-        if (! preg_match('/^[a-z0-9\-\._ a-z0-9àâäéèêëîïôöùûü;:!,?çÂÆÇÈÉÊËÎÏÔŒÙÛÜ@\'"]+$/i', $clean)) {
-            // Si le test échoue, vérifier si c'est à cause des sauts de ligne
-            if (preg_match('/\R/', $clean)) {
-                // Autoriser les sauts de ligne en supprimant les autres caractères interdits
-                $cleanWithoutNewlines = preg_replace('/\R/', '', $clean);
-                if (! preg_match('/^[a-z0-9\-\._ a-z0-9àâäéèêëîïôöùûü;:!,?çÂÆÇÈÉÊËÎÏÔŒÙÛÜ@\'"]+$/i', $cleanWithoutNewlines)) {
-                    $fail("Le champ {$attributeName} contient des caractères spéciaux non autorisés.");
-                }
-            } else {
-                $fail("Le champ {$attributeName} contient des caractères spéciaux non autorisés.");
-            }
+        $result = preg_match($pattern, $value);
+
+        if ($result === 0) {
+            $fail("Le champ {$attributeName} contient des caractères spéciaux non autorisés.");
+        } elseif ($result === false) {
+            // Erreur PCRE, typiquement un UTF-8 invalide
+            $fail("Le champ {$attributeName} contient un encodage invalide.");
         }
     }
 }

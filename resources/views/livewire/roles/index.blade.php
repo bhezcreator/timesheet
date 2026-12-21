@@ -25,7 +25,7 @@
         @else
             <x-ui.table :columns="['N°', 'Nom du Rôle', 'Permissions assignées', 'Type d\'accès', 'Actions']">
                 <x-slot:header>
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
                         {{-- Titre et description --}}
                         <div class="flex items-center gap-3">
                             <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
@@ -54,11 +54,9 @@
                     <x-ui.forms.input wire:model.live="search" placeholder="Recherche sur l'intitulé du rôle..." />
 
                     @if(session('success'))
-                    <br>
-                        <x-ui.alert type="success" class="mb-4 mt-8">
+                        <x-ui.alert type="success" class="mb-4 mt-4">
                             {{ session('success') }}
                         </x-ui.alert>
-                        <br>
                     @endif
                 </x-slot:header>
 
