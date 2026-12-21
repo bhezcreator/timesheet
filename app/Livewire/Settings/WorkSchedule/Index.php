@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\WorkSchedule;
+namespace App\Livewire\Settings\WorkSchedule;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +16,7 @@ class Index extends Component
 
     // Variables de formulaire
     public string $name = '';
-    public int $office_id;
+    public ?int $office_id = null;
     public int $day_of_week = 1;
     public string $start_time = '08:00';
     public string $end_time = '17:00';
@@ -169,7 +169,7 @@ class Index extends Component
             6 => 'Samedi',
         ];
 
-        return view('livewire.work-schedule.index', [
+        return view('livewire.settings.work-schedule.index', [
             'schedules' => $schedules,
             'offices' => $offices,
             'daysOfWeek' => $daysOfWeek,

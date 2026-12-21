@@ -18,14 +18,29 @@
         @else
             <div>
                 <!-- Section En-tête : Titre, Bouton d'ajout et Barre de Recherche globale -->
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Liste des projets</h1>
-                        <p class="text-sm text-gray-500 mt-0.5">Gérez vos projets principaux et leurs lots de sous-projets.</p>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    {{-- Titre et description --}}
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                            <i class="las la-project-diagram text-2xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                                Liste des projets
+                            </h1>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                Gérez vos projets principaux et leurs lots de sous-projets.
+                            </p>
+                        </div>
                     </div>
-                    <x-ui.button wire:click="openModal" class="shrink-0 shadow-sm">
-                        <i class="las la-plus mr-1.5 text-base"></i> Nouveau projet
-                    </x-ui.button>
+
+                    {{-- Bouton d'ajout --}}
+                    <div class="w-full sm:w-auto">
+                        <x-ui.button wire:click="openModal" class="w-full sm:w-auto justify-center shadow-sm">
+                            <i class="las la-plus text-lg mr-1.5"></i>
+                            Nouveau projet
+                        </x-ui.button>
+                    </div>
                 </div>
 
                 <div class="mb-6">

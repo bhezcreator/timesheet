@@ -67,13 +67,6 @@
                     @error('job_title') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
                 </div>
 
-                {{-- Prénom --}}
-                <div class="space-y-1.5">
-                    <label for="first_name" class="text-xs font-bold text-gray-700 uppercase tracking-wider">Prénom <span class="text-red-500">*</span></label>
-                    <x-ui.forms.input id="first_name" wire:model="first_name" />
-                    @error('first_name') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
-                </div>
-
                 {{-- Nom principal --}}
                 <div class="space-y-1.5">
                     <label for="name" class="text-xs font-bold text-gray-700 uppercase tracking-wider">Nom <span class="text-red-500">*</span></label>
@@ -88,10 +81,17 @@
                     @error('last_name') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
                 </div>
 
+                {{-- Prénom --}}
+                <div class="space-y-1.5">
+                    <label for="first_name" class="text-xs font-bold text-gray-700 uppercase tracking-wider">Prénom <span class="text-red-500">*</span></label>
+                    <x-ui.forms.input id="first_name" wire:model="first_name" />
+                    @error('first_name') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
+                </div>
+
                 {{-- Adresse Email --}}
                 <div class="space-y-1.5">
                     <label for="email" class="text-xs font-bold text-gray-700 uppercase tracking-wider">Adresse Émail <span class="text-red-500">*</span></label>
-                    <x-ui.forms.input type="email" id="email" wire:model="email" />
+                    <x-ui.forms.input type="email" id="email" disabled wire:model="email" />
                     @error('email') <span class="text-xs text-red-600 font-medium">{{ $message }}</span> @enderror
                 </div>
             </div>

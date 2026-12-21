@@ -1,4 +1,19 @@
 <div class="py-0">
+    <div class="flex items-center gap-3 mb-6">
+        <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+            <i class="las la-sliders-h text-2xl"></i>
+        </div>
+
+        <div>
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                Paramètres généraux
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                Configurez les options système et d'administration.
+            </p>
+        </div>
+    </div>
+
     <div class="w-full mx-auto mt-6">
         <!-- Alertes et Notifications -->
         @if(session('success'))

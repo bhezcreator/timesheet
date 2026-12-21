@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Users;
+namespace App\Livewire\Settings;
 
 use App\Models\BlockedDay;
 use Illuminate\Support\Facades\Gate;
@@ -105,7 +105,7 @@ class BlockedDayIndex extends Component
             'Autre',
         ];
 
-        return view('livewire.users.blocked-day-index', [
+        return view('livewire.settings.blocked-day-index', [
             'blockedDays' => $blockedDays,
             'availableTypes' => $availableTypes,
         ]);

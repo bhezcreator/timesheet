@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Settings;
 
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -259,7 +259,7 @@ class ActivityLogs extends Component
 
     public function render()
     {
-        return view('livewire.activity-logs', [
+        return view('livewire.settings.activity-logs', [
             'logs' => $this->logs,
             'logNames' => $this->log_names,
             'events' => $this->events,

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Users;
+namespace App\Livewire\Settings;
 
 use App\Models\Setting;
 use App\Services\AppSettingsService;
@@ -137,6 +137,6 @@ class Settings extends Component
 
     public function render()
     {
-        return view('livewire.users.settings');
+        return view('livewire.settings.settings');
     }
 }

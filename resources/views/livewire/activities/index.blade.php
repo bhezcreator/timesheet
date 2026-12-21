@@ -33,17 +33,32 @@
         @else
             <x-ui.table :columns="['N°', 'Date', 'Intitulé', 'Projet / Sous-Projet', 'Type', 'Durée', 'Actions']">
                 <x-slot:header>
-                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-4 sm:mb-6">
-                        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate">
-                            Mon journal d'activités
-                        </h1>
-                        <a href="{{ route('activities.create') }}" wire:navigate class="w-full sm:w-auto justify-center">
-                            <x-ui.button class="w-full xs:w-auto justify-center" size="sm">
-                                <i class="las la-plus mr-1.5 sm:mr-2"></i>
-                                <span class="hidden xs:inline text-sm sm:text-base">Déclarer une activité</span>
-                                <span class="inline xs:hidden text-sm">Nouvelle</span>
-                            </x-ui.button>
-                        </a>
+                    <!-- En-tête de section -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        {{-- Titre et description --}}
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                                <i class="las la-clipboard-list text-2xl"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                                    Mon journal d'activités
+                                </h1>
+                                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                    Consultez et suivez vos activités déclarées
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Bouton de déclaration --}}
+                        <div class="w-full sm:w-auto">
+                            <a href="{{ route('activities.create') }}" wire:navigate class="block w-full sm:w-auto">
+                                <x-ui.button class="w-full sm:w-auto justify-center shadow-sm" size="sm">
+                                    <i class="las la-plus text-lg mr-1.5"></i>
+                                    Déclarer une activité
+                                </x-ui.button>
+                            </a>
+                        </div>
                     </div>
 
                     <!-- BARRE DE FILTRES MODERNE & RESPONSIVE STANDARDISÉE -->

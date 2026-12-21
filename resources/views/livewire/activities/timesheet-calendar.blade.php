@@ -4,6 +4,7 @@
             Feuille de temps
         </h2>
     </x-slot>
+
     <!-- Barre de Navigation Moderne -->
     <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-4 shadow-sm gap-4 border-t border-t-blue-700 rounded-xl">
         <!-- Vues (Année, Mois, Semaine) -->
@@ -84,7 +85,7 @@
                                             {{ \Carbon\Carbon::parse($activity->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($activity->end_time)->format('H:i') }}
                                         </span>
                                         <span class="bg-gray-200 px-1 rounded text-[9px] font-bold text-gray-600">
-                                            {{ $activity->duration }}h
+                                            {{ floor($activity->duration) }}h : {{ round(($activity->duration - floor($activity->duration)) * 60) }}m
                                         </span>
                                     </div>
 
@@ -119,7 +120,9 @@
                                 {{ $monthActivitiesCount }} {{ $monthActivitiesCount > 1 ? 'activités enregistrées' : 'activité enregistrée' }}
                             </p>
                         </div>
-                        <button wire:click="$set('currentDate', '{{ $monthDate->format('Y-m-d') }}'); changeView('month');" class="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition">
+
+                        <button wire:click="showMonth('{{ $monthDate->format('Y-m-d') }}')"
+                            class="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition cursor-pointer">
                             <i class="las la-arrow-right"></i>
                         </button>
                     </div>
@@ -163,7 +166,7 @@
                     <div>
                         <span class="text-xs text-gray-400 block">Durée Totale</span>
                         <span class="font-bold text-blue-600 px-2 py-0.5 bg-blue-50 rounded">
-                            {{ $selectedActivity->duration }} heures
+                            {{ floor($selectedActivity->duration) }}h : {{ round(($selectedActivity->duration - floor($selectedActivity->duration)) * 60) }}m
                         </span>
                     </div>
 
@@ -198,6 +201,7 @@
             </div>
         </x-slot:footer>
     </x-ui.modal-one>
+
     <!-- Modale B : Confirmation de suppression de la ligne d'activité -->
     <x-ui.modal-one id="delete-activity-modal" title="Confirmation de suppression" size="sm">
         <div class="text-center py-2">

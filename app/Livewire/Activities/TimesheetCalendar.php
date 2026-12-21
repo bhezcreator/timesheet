@@ -162,4 +162,10 @@ class TimesheetCalendar extends Component
 
         return $days;
     }
+
+    public function showMonth($date)
+    {
+        $this->currentDate = Carbon::parse($date)->format('Y-m-d');
+        $this->viewMode = 'month';
+    }
 }

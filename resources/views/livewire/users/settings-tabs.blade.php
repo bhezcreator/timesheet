@@ -70,30 +70,28 @@
         {{-- Contenu : Jour bloqué --}}
         @if($activeTab === 'blockedDay')
             <div class="space-y-4 animate-fade-in" wire:key="tab-content-blocked">
-                @livewire('users.blocked-day-index')
+                @livewire('settings.blocked-day-index')
             </div>
         @endif
 
         {{-- Contenu : Type activité --}}
         @if($activeTab === 'type')
             <div class="space-y-4 animate-fade-in" wire:key="tab-content-type">
-                @livewire('activity-types.index')
+                @livewire('settings.activity-types.index')
             </div>
         @endif
 
         {{-- Contenu : Paramètres généraux --}}
         @if($activeTab === 'general')
             <div class="space-y-4 animate-fade-in" wire:key="tab-content-general">
-                <h2 class="text-lg font-bold text-gray-900">Paramètres généraux</h2>
-                <p class="text-sm text-gray-500">Configurez les options système et d'administration.</p>
-                @livewire('users.settings')
+                @livewire('settings.settings')
             </div>
         @endif
 
         {{-- Contenu : Horraire --}}
         @if($activeTab === 'work')
             <div class="space-y-4 animate-fade-in" wire:key="tab-content-work">
-                @livewire('work-schedule.index')
+                @livewire('settings.work-schedule.index')
             </div>
         @endif
 
@@ -107,7 +105,7 @@
         {{-- Contenu : Journal activité --}}
         @if($activeTab === 'logs')
             <div class="space-y-4 animate-fade-in" wire:key="tab-content-logs">
-                @livewire('activity-logs')
+                @livewire('settings.activity-logs')
             </div>
         @endif
     </div>

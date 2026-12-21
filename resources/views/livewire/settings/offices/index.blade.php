@@ -35,16 +35,30 @@
         @else
             <x-ui.table :columns="['N°', 'Bureau', 'Code', 'Localisation', 'Rayon', 'Statut', 'Actions']">
                 <x-slot:header>
-                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-3">
-                        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate flex items-center gap-2">
-                            <i class="las la-building text-indigo-600 text-2xl"></i>
-                            Bureaux du système
-                        </h1>
-                        <x-ui.button wire:click="openModal" class="w-full sm:w-auto justify-center">
-                            <i class="las la-plus mr-1.5 sm:mr-2"></i>
-                            <span class="hidden xs:inline text-sm sm:text-base">Nouveau bureau</span>
-                            <span class="inline xs:hidden text-sm">Nouveau</span>
-                        </x-ui.button>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        {{-- Titre et description --}}
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                                <i class="las la-building text-2xl"></i>
+                            </div>
+
+                            <div>
+                                <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                                    Bureaux du système
+                                </h1>
+                                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                    Gestion et configuration des bureaux de l'organisation
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Bouton d'ajout --}}
+                        <div class="w-full sm:w-auto">
+                            <x-ui.button wire:click="openModal" class="w-full sm:w-auto justify-center shadow-sm">
+                                <i class="las la-plus text-lg mr-1.5"></i>
+                                Nouveau bureau
+                            </x-ui.button>
+                        </div>
                     </div>
 
                     <x-ui.forms.input 
@@ -54,7 +68,7 @@
 
                     @if(session('success'))
                         <br>
-                        <x-ui.alert type="success" class="mb-4 mt-8">
+                        <x-ui.alert type="success" class="mb-4 mt-4">
                             {{ session('success') }}
                         </x-ui.alert>
                         <br>
@@ -216,12 +230,85 @@
             </div>
 
             <!-- Localisation GPS -->
-            <div class="border-t border-gray-100 pt-4">
-                <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                    <i class="las la-map-marked-alt text-indigo-500 text-lg"></i>
-                    Localisation GPS
-                    <span class="text-xs font-normal text-gray-400">(Optionnel pour les présences géolocalisées)</span>
-                </h4>
+            <div
+                x-data="{
+                    locating: false,
+                    message: '',
+
+                    getOfficeLocation() {
+                        if (!navigator.geolocation) {
+                            this.message = 'La géolocalisation n’est pas supportée.';
+                            return;
+                        }
+
+                        this.locating = true;
+                        this.message = 'Récupération de votre position...';
+
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                                $wire.set('latitude', Number(position.coords.latitude.toFixed(7)));
+                                $wire.set('longitude', Number(position.coords.longitude.toFixed(7)));
+
+                                this.message = 'Position GPS récupérée avec succès.';
+                                this.locating = false;
+                            },
+                            (error) => {
+                                this.locating = false;
+
+                                switch (error.code) {
+                                    case 1:
+                                        this.message = 'Autorisez l’accès à votre position GPS.';
+                                        break;
+                                    case 2:
+                                        this.message = 'Position GPS indisponible.';
+                                        break;
+                                    case 3:
+                                        this.message = 'Délai de récupération dépassé.';
+                                        break;
+                                    default:
+                                        this.message = 'Impossible de récupérer votre position.';
+                                }
+                            },
+                            {
+                                enableHighAccuracy: true,
+                                timeout: 15000,
+                                maximumAge: 0
+                            }
+                        );
+                    }
+                }"
+                class="border-t border-gray-100 pt-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="las la-map-marked-alt text-indigo-500 text-xl"></i>
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-800">
+                                Localisation GPS
+                            </h4>
+                            <p class="text-xs text-gray-400">
+                                Optionnel pour les présences géolocalisées
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="getOfficeLocation()"
+                        :disabled="locating"
+                        class="inline-flex items-center justify-center curser-pointer gap-2 px-4 py-2 text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition disabled:opacity-50"
+                    >
+                        <i class="las"
+                        :class="locating ? 'la-spinner la-spin' : 'la-crosshairs'"></i>
+
+                        <span x-text="locating ? 'Localisation...' : 'Récupérer ma position GPS'"></span>
+                    </button>
+
+                    <p
+                        x-show="message"
+                        x-text="message"
+                        class="text-xs mt-2 text-indigo-600"
+                    ></p>
+                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
@@ -229,7 +316,7 @@
                             label="Latitude"
                             name="latitude"
                             wire:model="latitude"
-                            placeholder="Ex: 48.856614"
+                            placeholder="Ex: -4.325"
                             type="number"
                             step="any"
                         />
@@ -241,7 +328,7 @@
                             label="Longitude"
                             name="longitude"
                             wire:model="longitude"
-                            placeholder="Ex: 2.352222"
+                            placeholder="Ex: 15.322"
                             type="number"
                             step="any"
                         />

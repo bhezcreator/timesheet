@@ -25,15 +25,30 @@
         @else
             <x-ui.table :columns="['N°', 'Nom', 'Bureau', 'Jour', 'Horaire', 'Période grâce', 'Statut', 'Actions']">
                 <x-slot:header>
-                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-3">
-                        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate">
-                            Horaires de travail
-                        </h1>
-                        <x-ui.button wire:click="openModal" class="w-full sm:w-auto justify-center">
-                            <i class="las la-plus mr-1.5 sm:mr-2"></i>
-                            <span class="hidden xs:inline text-sm sm:text-base">Nouvel horaire</span>
-                            <span class="inline xs:hidden text-sm">Nouveau</span>
-                        </x-ui.button>
+                   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        {{-- Titre et description --}}
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                                <i class="las la-calendar-alt text-2xl"></i>
+                            </div>
+
+                            <div>
+                                <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                                    Horaires de travail
+                                </h1>
+                                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                    Gestion et configuration des horaires de travail
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Bouton d'ajout --}}
+                        <div class="w-full sm:w-auto">
+                            <x-ui.button wire:click="openModal" class="w-full sm:w-auto justify-center shadow-sm">
+                                <i class="las la-plus text-lg mr-1.5"></i>
+                                Nouvel horaire
+                            </x-ui.button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">

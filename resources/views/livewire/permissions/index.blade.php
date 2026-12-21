@@ -47,15 +47,29 @@
             <x-ui.table :columns="['N°', 'Nom', 'Type d\'accès', 'Créée le', 'Actions']">
                 <x-slot:header>
                     <!-- En-tête de section -->
-                    <div class="flex flex-col xs:flex-row justify-between items-start xs:items-center gap-3 xs:gap-4 mb-4 sm:mb-6">
-                        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate max-w-full">
-                            Permissions
-                        </h1>
-                        <x-ui.button wire:click="openModal" class="w-full xs:w-auto justify-center">
-                            <i class="las la-plus mr-1.5 sm:mr-2"></i>
-                            <span class="hidden xs:inline text-sm sm:text-base">Nouvelle permission</span>
-                            <span class="inline xs:hidden text-sm">Nouvelle</span>
-                        </x-ui.button>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                        {{-- Titre et description --}}
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                                <i class="las la-key text-2xl"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                                    Permissions
+                                </h1>
+                                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                    Gestion des permissions et des autorisations du système
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Bouton d'ajout --}}
+                        <div class="w-full sm:w-auto">
+                            <x-ui.button wire:click="openModal" class="w-full sm:w-auto justify-center shadow-sm">
+                                <i class="las la-plus text-lg mr-1.5"></i>
+                                Nouvelle permission
+                            </x-ui.button>
+                        </div>
                     </div>
 
                     <x-ui.forms.input wire:model.live="search" placeholder="Recherche sur le nom..." />

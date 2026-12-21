@@ -1,19 +1,25 @@
 <div class="p-4 border border-gray-100 bg-white rounded-xl shadow-sm border-t border-t-blue-700">
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Liste rapports
+            Liste de Rapports
         </h2>
     </x-slot>
 
     <!-- En-tête -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">
-                Liste des Rapports
-            </h1>
-            <p class="mt-1 text-sm text-gray-600">
-                Liste des rapports mensuels/Semestriel/Hebdomadaire
-            </p>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                <i class="las la-list text-2xl"></i>
+            </div>
+
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">
+                    Liste de Rapports
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                    Liste des rapports mensuels/Semestriel/Hebdomadaire
+                </p>
+            </div>
         </div>
 
         <div class="mt-4 sm:mt-0 flex space-x-3">

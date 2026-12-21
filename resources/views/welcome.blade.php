@@ -209,13 +209,13 @@
     </div>
 
     <!-- Navigation -->
-    <header class="bg-white shadow-sm">
+    <header>
         <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <!-- Logo CNRSC -->
                 <img src="{{ asset('images/cnrsc.jpg') }}"
                         alt="Logo CNRSC"
-                        class="w-40 h-16 rounded-xl overflow-hidden shadow-md">
+                        class="w-40 h-16 overflow-hidden">
             </div>
 
             @if(Route::has('login'))
@@ -324,16 +324,6 @@
             </div>
         </div>
     </section>
-
-    <!-- Footer -->
-    <footer class="py-8 text-center"
-            style="background: var(--cnrsc-green); color: white;">
-        <div class="max-w-7xl mx-auto px-2">
-                <span class="text-sm opacity-60">
-                    © {{ date('Y') }} TimeSheet.
-                </span>
-        </div>
-    </footer>
 
     <!-- ===== SCRIPT POUR CACHER LE LOADING ===== -->
     <script>

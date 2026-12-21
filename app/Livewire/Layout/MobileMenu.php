@@ -82,6 +82,12 @@ class MobileMenu extends Component
             'route' => 'settings',
             'permission' => 'parametres.voir',
         ],
+        [
+            'title' => 'Documentation',
+            'icon' => 'la-book-open',
+            'route' => 'documentation.index',
+            'permission' => null,
+        ]
     ];
 
     public array $filteredMenus = [];

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\ActivityTypes;
+namespace App\Livewire\Settings\ActivityTypes;
 
 use App\Models\ActivityType;
 use Illuminate\Support\Facades\Gate;
@@ -91,7 +91,7 @@ class Index extends Component
             ->latest()
             ->paginate(10);
 
-        return view('livewire.activity-types.index', [
+        return view('livewire.settings.activity-types.index', [
             'activityTypes' => $activityTypes,
         ]);
     }

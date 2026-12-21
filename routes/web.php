@@ -4,7 +4,7 @@ use App\Livewire\Activities\CreateUpdate as ActivitiesCreateUpdate;
 use App\Livewire\Activities\Index as ActivitiesIndex;
 use App\Livewire\Activities\UserActivities;
 use App\Livewire\Activities\TimesheetCalendar as ActivitiesTimesheetCalendar;
-use App\Livewire\ActivityLogs;
+use App\Livewire\Settings\ActivityLogs;
 use App\Livewire\NotificationsIndex;
 use App\Livewire\Permissions\Index as PermissionIndex;
 use App\Livewire\Projects\AttributesProject;
@@ -26,11 +26,15 @@ use App\Livewire\Presente\Index as PresenteIndex;
 use App\Livewire\Presence\Scanner;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Livewire\Attendance\MarkAttendance;
+use App\Livewire\Documentation\Index;
 
 // Dans routes/web.php
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
+
+Route::get('/documentation', Index::class)
+    ->name('documentation.index');
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])

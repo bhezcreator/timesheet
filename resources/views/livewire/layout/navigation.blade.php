@@ -33,7 +33,7 @@ new class extends Component
         ],
         [
             'title' => 'Mes Activités',
-            'icon'  => 'la-tasks',
+            'icon'  => 'la-clipboard-list',
             'route' => 'activities.index',
             'permission' => 'activites.voir',
         ],
@@ -79,6 +79,12 @@ new class extends Component
             'route' => 'settings',
             'permission' => 'parametres.voir',
         ],
+        [
+            'title' => 'Documentation',
+            'icon' => 'la-book-open',
+            'route' => 'documentation.index',
+            'permission' => null,
+        ]
     ];
 
     public array $filteredMenus = [];
@@ -143,7 +149,7 @@ new class extends Component
 };
 ?>
 
-<nav x-data="{ open: false }" class="h-full bg-white border-gray-100 p-0">
+<nav x-data="{ open: false }" class="h-100 bg-white border-gray-100 p-0">
     <!-- Desktop Navigation -->
     <div class="hidden lg:flex flex-col h-full justify-between">
         <!-- Liens du menu principal -->
