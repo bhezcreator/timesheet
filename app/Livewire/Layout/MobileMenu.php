@@ -47,7 +47,7 @@ class MobileMenu extends Component
             'permission' => 'rapports.voir',
         ],
         [
-            'title' => 'Rapports',
+            'title' => 'Liste desRapports',
             'icon'  => 'la-list',
             'route' => 'reports.index',
             'permission' => 'Voir_liste_rapport',

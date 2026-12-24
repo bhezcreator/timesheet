@@ -5,7 +5,7 @@
         </h2>
     </x-slot>
 
-       {{-- Bouton Retour --}}
+    {{-- Bouton Retour --}}
     <div class="flex items-center justify-between mb-3 p-0">
         <a href="{{ route('dashboard') }}"
             wire:navigate class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-indigo-600 transition-colors font-medium">
@@ -26,6 +26,7 @@
                 {{ $stats['total'] ?? 0 }} activité(s)
             </p>
         </div>
+
         <div class="flex items-center gap-3">
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-full border border-indigo-100">
                 <i class="las la-calendar-check text-indigo-500"></i>
@@ -149,7 +150,9 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Heures</p>
-                            <p class="text-2xl font-bold text-violet-600 mt-1">{{ number_format($stats['total_heures'], 1) }}</p>
+                            <p class="text-2xl font-bold text-violet-600 mt-1">
+                                {{ floor($stats['total_heures']) }}h:{{ round(($stats['total_heures'] - floor($stats['total_heures'])) * 60) }}m
+                            </p>
                         </div>
                         <div class="w-10 h-10 rounded-full bg-violet-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                             <i class="las la-clock text-violet-500 text-xl"></i>
@@ -240,6 +243,7 @@
                                         @endif
                                     </div>
                                 </th>
+
                                 <th wire:click="sortBy('project_id')" 
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700">
                                     <div class="flex items-center gap-1">
@@ -249,6 +253,7 @@
                                         @endif
                                     </div>
                                 </th>
+
                                 <th wire:click="sortBy('status')" 
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700">
                                     <div class="flex items-center gap-1">
@@ -258,6 +263,7 @@
                                         @endif
                                     </div>
                                 </th>
+
                                 <th wire:click="sortBy('activity_date')" 
                                     class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700">
                                     <div class="flex items-center gap-1">
@@ -289,11 +295,13 @@
                                             <div class="text-sm font-medium text-gray-900">
                                                 {{ $activity->titre ?? 'Sans titre' }}
                                             </div>
+
                                             @if($activity->description)
                                                 <p class="text-xs text-gray-500 mt-1 line-clamp-2">
                                                     {{ Str::limit($activity->description, 80) }}
                                                 </p>
                                             @endif
+
                                             @if($activity->subProject)
                                                 <span class="text-xs text-gray-400 mt-1">
                                                     <i class="las la-folder"></i> {{ $activity->subProject->name }}
@@ -301,11 +309,13 @@
                                             @endif
                                         </div>
                                     </td>
+
                                     <td class="px-6 py-4">
                                         <span class="text-sm text-gray-700">
                                             {{ $activity->project->name ?? 'N/A' }}
                                         </span>
                                     </td>
+
                                     <td class="px-6 py-4">
                                         @php
                                             $statusColors = [
@@ -321,16 +331,19 @@
                                                 'rejeté' => 'la-times-circle',
                                             ];
                                         @endphp
+
                                         <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full {{ $statusColors[$activity->status] ?? 'bg-gray-100 text-gray-800' }}">
                                             <i class="las {{ $statusIcons[$activity->status] ?? 'la-circle' }}"></i>
                                             {{ ucfirst($activity->status ?? 'Non défini') }}
                                         </span>
+
                                         @if($activity->status === 'rejeté' && $activity->rejection_reason)
                                             <div class="text-xs text-red-500 mt-1" title="{{ $activity->rejection_reason }}">
                                                 <i class="las la-info-circle"></i> {{ Str::limit($activity->rejection_reason, 25) }}
                                             </div>
                                         @endif
                                     </td>
+
                                     <td class="px-6 py-4">
                                         <div class="text-sm text-gray-700">
                                             @if($activity->activity_date)
@@ -340,10 +353,11 @@
                                             @endif
                                         </div>
                                     </td>
+
                                     <td class="px-6 py-4">
                                         <span class="text-sm font-medium text-gray-700">
                                             @if($activity->duration)
-                                                {{ number_format($activity->duration, 2) }}h
+                                                {{ floor($activity->duration) }}h:{{ round(($activity->duration - floor($activity->duration)) * 60) }}m
                                             @elseif($activity->start_time && $activity->end_time)
                                                 @php
                                                     $start = \Carbon\Carbon::parse($activity->start_time);
@@ -395,6 +409,24 @@
         subtitle="Changer le statut de l'activité sélectionnée">
         
         <div class="space-y-4">
+            <!-- Informations supplémentaires -->
+            @if($activity)
+                <div class="pt-3">
+                    <h1 class="text-gray-400">
+                        <span class="font-medium text-gray-600"><strong>{{ $activity->titre ?? 'Sans titre' }}</strong></span>
+                    </h1>
+
+                    <p class="text-xs text-gray-400 pt-3">
+                        <span class="font-medium text-gray-600">{{ $activity->description ?? 'Sans description' }}</span>
+                    </p>
+
+                    <p class="text-xs text-gray-400 mt-3">
+                        <i class="las la-calendar"></i>
+                        Date : {{ $activity->activity_date ? $activity->activity_date->format('d/m/Y') : 'Non définie' }}
+                    </p>
+                </div>
+            @endif
+
             <!-- Statut actuel -->
             <div class="bg-gray-50 rounded-lg p-3">
                 <p class="text-xs font-medium text-gray-500">Statut actuel</p>
@@ -472,20 +504,6 @@
                     />
                 </div>
             @endif
-
-            <!-- Informations supplémentaires -->
-            @if($activity)
-                <div class="border-t border-gray-100 pt-3">
-                    <p class="text-xs text-gray-400">
-                        <i class="las la-info-circle"></i>
-                        Activité : <span class="font-medium text-gray-600">{{ $activity->titre ?? 'Sans titre' }}</span>
-                    </p>
-                    <p class="text-xs text-gray-400 mt-1">
-                        <i class="las la-calendar"></i>
-                        Date : {{ $activity->activity_date ? $activity->activity_date->format('d/m/Y') : 'Non définie' }}
-                    </p>
-                </div>
-            @endif
         </div>
 
         <x-slot:footer>
@@ -518,7 +536,7 @@
         </x-slot:footer>
     </x-ui.modal>
 
-
+<br>
     <!-- Liste des présences -->
      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
         <h2 class="text-2xl font-bold text-gray-800 tracking-tight">

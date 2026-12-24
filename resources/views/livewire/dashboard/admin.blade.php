@@ -124,7 +124,7 @@
                     <span>{{ $totalActivitiesMonth }} ce mois</span>
                     <span class="mx-1"> - </span>
                     <span class="font-semibold">
-                        {{ floor($totalHours) }}h : {{ round(($totalHours - floor($totalHours)) * 60) }}m réalisées
+                        {{ floor($totalHours) }}h:{{ round(($totalHours - floor($totalHours)) * 60) }}m réalisées
                     </span>
                 </div>
             </div>

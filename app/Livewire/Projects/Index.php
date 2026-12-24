@@ -219,26 +219,30 @@ class Index extends Component
         ]);
     }
 
+    public function updatedSearch()
+    {
+        $this->resetPage(); // revenir à la page 1 quand la recherche change
+    }
+
     public function render()
     {
-        // 1. Validation des paramètres de pagination
-        $page = request()->get('page', 1);
-        if (! is_numeric($page) || $page < 1) {
-            $page = 1;
-        }
-
-        // 2. Limitation du nombre de résultats
-        $perPage = min(2, 50); // Maximum 50 par page
+        $user = auth()->user();
 
         $projects = Project::query()
             ->with(['manager', 'subProjects', 'users'])
+            // Admin : tous les projets. Sinon : seulement ceux qu'il gère : Le rôle est Admin et non admin.
+            ->when(! $user->hasRole('admin'), function ($query) use ($user) {
+                $query->where('manager_id', $user->id);
+            })
             ->when(! empty($this->search), function ($query) {
-                $this->applySearchFilter($query);
+                // Parenthèses autour de la recherche (important)
+                $query->where(function ($q) {
+                    $this->applySearchFilter($q);
+                });
             })
             ->latest()
-            ->paginate($perPage, ['*'], 'page', $page);
+            ->paginate(10);
 
-        // 3. Sécurisation des managers
         $managers = User::query()
             ->role('manager')
             ->where('is_active', true)

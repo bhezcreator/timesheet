@@ -300,9 +300,6 @@
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center">
-                                    <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-semibold text-xs">
-                                        {{ strtoupper(substr($report->user->name ?? 'U', 0, 2)) }}
-                                    </div>
                                     <div class="ml-3">
                                         <p class="text-sm font-medium text-gray-900">{{ $report->user->name ?? 'N/A' }} {{ $report->user->first_name ?? ' ' }}</p>
                                         <p class="text-xs text-gray-500">{{ $report->user->email ?? '' }}</p>
@@ -310,8 +307,8 @@
                                 </div>
                             </td>
                            <td class="px-6 py-4 text-sm text-gray-600">
-    {{ Carbon\Carbon::createFromDate($report->year, $report->month, 1)->translatedFormat('F Y') }}
-</td>
+                                {{ Carbon\Carbon::createFromDate($report->year, $report->month, 1)->translatedFormat('F Y') }}
+                            </td>
                             <td class="px-6 py-4 text-sm text-gray-600">
                                 @php
                                     $projectIds = $report->project_ids;

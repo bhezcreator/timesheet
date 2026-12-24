@@ -92,8 +92,20 @@
 
             {{-- Corps du contenu --}}
             <div class="px-5 py-6 sm:px-7 sm:py-8">
-                <div class="text-sm text-gray-600 leading-8 whitespace-pre-line">
+                <div class="text-sm text-gray-600">
                     {{ $activeContent['content'] }}
+                </div>
+
+                <!-- Zone vidéo -->
+                <div class="w-full overflow-hidden rounded-xl bg-gray-900 mt-6">
+                    <iframe
+                        class="w-full aspect-video"
+                        src="{{ $activeContent['video'] ?? '' }}"
+                        title="Lecteur vidéo YouTube"
+                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen
+                    ></iframe>
                 </div>
             </div>
         @else

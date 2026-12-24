@@ -8,13 +8,13 @@
     <div class="w-full mt-0">
         <!-- Alertes de permission -->
         @error('permission')
-            <x-ui.alert type="error" class="mb-4 mt-8">
+            <x-ui.alert type="error" class="mb-4 mt-4">
                 {{ $message }}
             </x-ui.alert>
         @enderror
 
         @error('office')
-            <x-ui.alert type="error" class="mb-4 mt-8">
+            <x-ui.alert type="error" class="mb-4 mt-4">
                 {{ $message }}
             </x-ui.alert>
         @enderror
@@ -24,8 +24,8 @@
             <x-ui.empty-state 
                 title="Aucun bureau configuré" 
                 description="Créez votre premier bureau pour commencer à gérer les présences et les horaires." 
-                icon="las la-building"
-            >
+                icon="las la-building">
+
                 <x-slot:action>
                     <x-ui.button wire:click="openModal">
                         <i class="las la-plus mr-1"></i> Créer un bureau
@@ -35,7 +35,7 @@
         @else
             <x-ui.table :columns="['N°', 'Bureau', 'Code', 'Localisation', 'Rayon', 'Statut', 'Actions']">
                 <x-slot:header>
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                         {{-- Titre et description --}}
                         <div class="flex items-center gap-3">
                             <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 shrink-0">
@@ -295,7 +295,7 @@
                         type="button"
                         @click="getOfficeLocation()"
                         :disabled="locating"
-                        class="inline-flex items-center justify-center curser-pointer gap-2 px-4 py-2 text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition disabled:opacity-50"
+                        class="inline-flex items-center justify-center curser-pointer gap-2 px-4 py-2 text-sm font-semibold text-indigo-600 cursor-pointer bg-indigo-50 hover:bg-indigo-100 rounded-lg transition disabled:opacity-50"
                     >
                         <i class="las"
                         :class="locating ? 'la-spinner la-spin' : 'la-crosshairs'"></i>

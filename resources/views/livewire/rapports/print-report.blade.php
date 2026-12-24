@@ -1,9 +1,4 @@
 <div class="p-4 space-y-6">
-    <div class="flex items-center gap-2 text-gray-600 text-sm print:hidden">
-        <i class="las la-info-circle text-lg text-blue-500"></i>
-        <span>Avant impression : assurez-vous d'activer les graphismes d'arrière-plan pour inclure tous les éléments visuels.</span>
-    </div>
-
     <!-- Zone d'actions (Masquée lors de l'impression) -->
     <div class="print:hidden flex justify-between items-center bg-white p-4 rounded-xl shadow-xs border-t border-t-blue-700">
         <button type="button"
@@ -35,15 +30,15 @@
             <div class="shrink-0 flex flex-col items-center gap-1">
                 <img src="{{ asset('images/logo.jpg') }}"
                     alt="Logo CNRSC ASBL"
-                    class="h-16 w-auto object-contain rounded-xl shadow-md border-2 border-blue-600 fallback-logo"
+                    class="h-16 w-auto object-contain rounded-xl fallback-logo"
                     onerror="this.style.display='none'; document.getElementById('text-logo').style.display='flex'">
                 <div id="text-logo" class="hidden items-center gap-2 font-bold text-lg tracking-tight">
                     <span class="text-blue-600">CNRSC</span>
-                    <span class="text-orange-500">ASBL</span>
+                    <span class="text-black-500">ASBL</span>
                 </div>
                 <div class="flex items-center gap-1 font-bold text-sm tracking-tight">
                     <span class="text-blue-600">CNRSC</span>
-                    <span class="text-orange-500">ASBL</span>
+                    <span class="text-black-500">ASBL</span>
                 </div>
             </div>
         </div>

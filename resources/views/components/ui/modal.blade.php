@@ -20,10 +20,12 @@
                     @endisset
                 </div>
 
-                <!-- Close Button -->
+                <!-- Close Button : data-close-modal -->
                 <button
                     type="button"
-                    data-close-modal
+                     wire:click="closeModal"
+                    wire:loading.attr="disabled"
+                    wire:target="closeModal"
                     class="flex items-center justify-center w-9 h-9 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition duration-200 cursor-pointer"
                 >
                     <i class="las la-times text-xl"></i>

@@ -18,14 +18,16 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\Attributes\Locked;
+use Illuminate\Support\Facades\DB;
 
 #[Layout('layouts.app')]
 class CreateUpdate extends Component
 {
     // Variables d'état
-    public ?int $activityId = null;
-
-    public bool $isEditMode = false;
+    #[Locked] public ?int $activityId = null;
+    #[Locked] public bool $isEditMode = false;
+    #[Locked] public int $user_id;
 
     // Champs du formulaire liés au modèle
     public string $titre = '';
@@ -50,9 +52,6 @@ class CreateUpdate extends Component
     public $subProjects = [];
 
     public $activityTypes = [];
-
-    // ID User
-    public int $user_id;
 
     // Calcul de pourcentage d'avancement du projet par rapport à user actuel
     public string $currentProjectName = '';
@@ -137,6 +136,44 @@ class CreateUpdate extends Component
 
         // RCamcum les jours de travail
         $this->calculateMonthlyWorkingDays(app(CalendarBusinessService::class));
+    }
+
+    protected function assertCanModify(Activity $activity): void
+    {
+        if (! Gate::allows('activites.modifier') || (int) $activity->user_id !== $this->user_id) {
+            throw ValidationException::withMessages([
+                'permission' => 'Vous ne pouvez pas modifier cette activité.',
+            ]);
+        }
+
+        if (! in_array($activity->status, ['brouillon', 'rejeté'], true)) {
+            throw ValidationException::withMessages([
+                'activity' => 'Modification interdite : cette activité a déjà été transmise pour validation.',
+            ]);
+        }
+    }
+
+    protected function assertPeriodOpen(
+        Carbon $date,
+        AppSettingsService $settings,
+        TimesheetLockService $lockService
+    ): void {
+        $lockDay  = (int) $settings->get('timesheet_lock_day_of_month', 25);
+        $today    = Carbon::today();
+        $month    = $date->format('Y-m');
+        $current  = $today->format('Y-m');
+        $previous = $today->copy()->subMonthNoOverflow()->format('Y-m');
+
+        $closed = ($month === $current && $today->day >= $lockDay)
+            || ($month === $previous && $today->day > $lockDay)
+            || $month < $previous
+            || $lockService->isDateLocked($date);
+
+        if ($closed) {
+            throw ValidationException::withMessages([
+                'activity_date' => "La période du {$date->format('d/m/Y')} est clôturée.",
+            ]);
+        }
     }
 
     // Forcer le fuseau horaire
@@ -351,22 +388,22 @@ class CreateUpdate extends Component
         }
 
         // --- 1.2. BLOCAGE DE LA SAISIE DU MOIS EN COURS À PARTIR DU 25 ---
-        $lockDay = (int) $settingsService->get('timesheet_lock_day_of_month', 25);
-        $today = Carbon::today();
+    /*     $lockDay = (int) $settingsService->get('timesheet_lock_day_of_month', 25);
+        $today = Carbon::today(); */
 
         // Si l'activité appartient au mois civil actuel
-        if ($carbonDate->isCurrentMonth()) {
+  /*       if ($carbonDate->isCurrentMonth()) {
             // Si nous avons atteint ou dépassé le jour limite (ex: le 25), on bloque tout
             if ($today->day >= $lockDay) {
                 throw ValidationException::withMessages([
                     'activity_date' => ["Période clôturée : La saisie pour le mois en cours est verrouillée du {$lockDay} jusqu'à la fin du mois."],
                 ]);
             }
-        }
+        } */
 
         // --- 1.3. VÉRIFICATION DU VERROUILLAGE DES MOIS PASSÉS ---
         // Si l'activité appartient à un mois antérieur au mois en cours
-        if ($carbonDate->format('Y-m') < $this->getCurrentDate()->format('Y-m')) {
+/*         if ($carbonDate->format('Y-m') < $this->getCurrentDate()->format('Y-m')) {
 
             // Cas A : L'activité appartient exactement au mois précédent (M-1) et on a dépassé le jour limite
             if ($carbonDate->format('Y-m') === $today->copy()->subMonth()->format('Y-m') && $today->day > $lockDay) {
@@ -381,12 +418,15 @@ class CreateUpdate extends Component
                     'activity_date' => ["Opération refusée : Impossible de modifier des données d'un mois clos historiquement."],
                 ]);
             }
-        }
+        } */
 
         // 2. Restriction sur Jour verrouillé / Clôture mensuelle (Prioritaire pour économiser le serveur)
-        if ($lockService->isDateLocked($carbonDate)) {
+/*         if ($lockService->isDateLocked($carbonDate)) {
             throw ValidationException::withMessages(['activity_date' => ['Cette journée correspond à une période verrouillée ou close.']]);
-        }
+        } */
+
+        // Remplacez l'ancien bloc par celui-ci pour centraliser la logique de verrouillage
+        $this->assertPeriodOpen($carbonDate, $settingsService, $lockService);
 
         // 3. Saisie sur date future
         if ($carbonDate->isFuture() && ! $settingsService->get('timesheet_allow_future_logging')) {
@@ -440,10 +480,11 @@ class CreateUpdate extends Component
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
             'duration' => $calculatedDuration,
-            'description' => $this->description ? trim($this->description) : null,
+            'description' => $this->description ? trim($this->description) : '',
             'status' => 'brouillon',
         ];
 
+        /*         
         if ($this->isEditMode) {
             $activity = Activity::where('user_id', $this->user_id)->findOrFail($this->activityId);
             $activity->update($data);
@@ -452,6 +493,34 @@ class CreateUpdate extends Component
             Activity::create($data);
             session()->flash('success', 'Activité enregistrée avec succès.');
         }
+
+        return $this->redirectRoute('activities.index', navigate: true); 
+
+        Puis remplacez la partie if ($this->isEditMode) { ... } else { ... }, après $data
+        */
+
+        DB::transaction(function () use ($data, $settingsService, $lockService) {
+            if ($this->activityId !== null) {
+                // Relecture avec verrou : personne ne peut changer la ligne entre-temps
+                $activity = Activity::whereKey($this->activityId)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $this->assertCanModify($activity);
+
+                // Date d'ORIGINE, telle qu'elle est en base
+                $this->assertPeriodOpen($activity->activity_date, $settingsService, $lockService);
+
+                $activity->update($data);
+            } else {
+                $this->checkPermissionOrFail('activites.creer');
+                Activity::create($data);
+            }
+        });
+
+        session()->flash('success', $this->activityId !== null
+            ? 'Activité mise à jour avec succès.'
+            : 'Activité enregistrée avec succès.');
 
         return $this->redirectRoute('activities.index', navigate: true);
     }
@@ -466,7 +535,7 @@ class CreateUpdate extends Component
      * Formule mathématique : (DébutA < FinB) ET (FinA > DébutB)
      * Buffer de 30 secondes pour éviter les chevauchements à la limite.
      */
-    protected function hasTimeOverlap(string $date, string $startTime, string $endTime): bool
+/*     protected function hasTimeOverlap(string $date, string $startTime, string $endTime): bool
     {
         // 1. Valider les formats
         $timeRegex = '/^([01]\d|2[0-3]):([0-5]\d)$/';
@@ -477,18 +546,18 @@ class CreateUpdate extends Component
         // 2. Vérifier que start < end
         if ($startTime >= $endTime) {
             return true; // Heure de début après heure de fin = bloquer
-        }
+        } */
 
         // 3. Créer des objets Carbon complets (date + heure)
-        $startDateTime = Carbon::parse($date . ' ' . $startTime);
+/*         $startDateTime = Carbon::parse($date . ' ' . $startTime);
         $endDateTime = Carbon::parse($date . ' ' . $endTime);
-
+ */
         // 4. Ajouter le buffer de sécurité (30 secondes)
-        $startBuffer = $startDateTime->clone()->subSeconds(30);
-        $endBuffer = $endDateTime->clone()->addSeconds(30);
+/*         $startBuffer = $startDateTime->clone()->subSeconds(30);
+        $endBuffer = $endDateTime->clone()->addSeconds(30); */
 
         // 5. Vérifier le chevauchement
-        return Activity::query()
+/*         return Activity::query()
             ->where('user_id', $this->user_id)
             ->whereDate('activity_date', $date)
             ->when($this->isEditMode ?? false, function ($query) {
@@ -498,6 +567,21 @@ class CreateUpdate extends Component
                 $query->whereRaw('? < end_time', [$endBuffer])
                     ->whereRaw('? > start_time', [$startBuffer]);
             })
+            ->exists();
+    } */
+
+    /**
+     * Chevauchement : début existant < nouvelle fin ET fin existante > nouveau début.
+     * Deux créneaux qui se touchent (08:00-10:00 et 10:00-12:00) sont autorisés.
+    */
+    protected function hasTimeOverlap(string $date, string $startTime, string $endTime): bool
+    {
+        return Activity::query()
+            ->where('user_id', $this->user_id)
+            ->whereDate('activity_date', $date)
+            ->when($this->isEditMode, fn ($query) => $query->whereKeyNot($this->activityId))
+            ->whereTime('start_time', '<', $endTime . ':00')
+            ->whereTime('end_time', '>', $startTime . ':00')
             ->exists();
     }
 

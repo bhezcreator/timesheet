@@ -40,6 +40,7 @@
             {{ session('permission') }}
         </x-ui.alert>
     @endif
+
     <!-- Cartes de statistiques principales -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8">
         <!-- Rapports à valider -->
@@ -83,7 +84,7 @@
                 <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                {{ number_format($teamStats['total_hours'] ?? 0, 1) }} heures totales
+                {{ floor($teamStats['total_hours']) }}h:{{ round(($teamStats['total_hours'] - floor($teamStats['total_hours'])) * 60) }}m
             </div>
         </div>
 
@@ -193,11 +194,13 @@
                         <div class="flex-1">
                             <p class="text-sm font-medium text-gray-800">{{ $activity['titre'] }}</p>
                             <div class="flex items-center text-xs text-gray-500 mt-1">
-                                <span class="font-medium text-gray-700">{{ $activity['user_name'] }}</span>
+                                <span class="font-medium text-gray-700">
+                                    <strong>{{ $activity['user_name'] }}</strong>
+                                </span>
                                 <span class="mx-1">•</span>
                                 <span>{{ $activity['project_name'] }}</span>
                                 <span class="mx-1">•</span>
-                                <span>{{ $activity['duration'] }}h</span>
+                                {{ floor($activity['duration']) }}h:{{ round(($activity['duration'] - floor($activity['duration'])) * 60) }}m
                             </div>
                         </div>
                         <div class="flex items-center">
@@ -243,7 +246,9 @@
                                 <div class="flex items-center text-xs text-gray-500">
                                     <span>{{ $performer['activities_count'] ?? 0 }} activités</span>
                                     <span class="mx-1">•</span>
-                                    <span>{{ $performer['total_hours'] ?? 0 }} heures</span>
+                                    <span>
+                                         {{ floor($performer['total_hours']) }}h:{{ round(($performer['total_hours'] - floor($performer['total_hours'])) * 60) }}m
+                                    </span>
                                 </div>
                             </div>
                         </div>

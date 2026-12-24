@@ -71,25 +71,11 @@ class Supervisor extends Component
      */
     private function loadTeamMembers()
     {
-        // Récupérer les utilisateurs supervisés
-        // Adaptez selon votre logique (ex: via une relation ou un champ supervisor_id)
-        $this->teamMembers = User::where('supervisor_id', $this->user->id)
-            ->orWhereHas('roles', function ($query) {
-                $query->where('name', '!=', 'Superviseur')
-                    ->where('name', '!=', 'Admin');
-            })
-            ->where('id', '!=', $this->user->id)
-            ->limit(10)
+        $this->teamMembers = Auth::user()
+            ->subordinates()
+            ->orderBy('name')
             ->get(['id', 'name', 'email'])
             ->toArray();
-
-        // Si aucun membre d'équipe, on prend quelques utilisateurs pour la démo
-        if (empty($this->teamMembers)) {
-            $this->teamMembers = User::where('id', '!=', $this->user->id)
-                ->limit(10)
-                ->get(['id', 'name', 'email'])
-                ->toArray();
-        }
     }
 
     /**
@@ -100,17 +86,12 @@ class Supervisor extends Component
         // Récupérer les rapports soumis par l'équipe du superviseur
         $teamIds = array_column($this->teamMembers, 'id');
 
-        $this->pendingReports = MonthlyReport::where('status', 'soumis')
-            ->when(! empty($teamIds), function ($query) use ($teamIds) {
-                return $query->whereIn('user_id', $teamIds);
-            })
+        $this->pendingReports = MonthlyReport::whereIn('user_id', $teamIds)
+            ->where('status', 'soumis')
             ->count();
 
-        // Total des rapports soumis
-        $this->totalReports = MonthlyReport::whereIn('status', ['soumis', 'approuvé', 'rejeté'])
-            ->when(! empty($teamIds), function ($query) use ($teamIds) {
-                return $query->whereIn('user_id', $teamIds);
-            })
+        $this->totalReports = MonthlyReport::whereIn('user_id', $teamIds)
+            ->whereIn('status', ['soumis', 'approuvé', 'rejeté'])
             ->count();
     }
 
@@ -184,30 +165,22 @@ class Supervisor extends Component
     {
         $teamIds = array_column($this->teamMembers, 'id');
 
-        if (empty($teamIds)) {
-            $this->recentActivities = [];
-
-            return;
-        }
-
         $this->recentActivities = Activity::with(['user', 'project', 'activityType'])
             ->whereIn('user_id', $teamIds)
-            ->where('status', 'soumis')
-            ->orderBy('created_at', 'desc')
+            ->whereIn('status', ['brouillon', 'soumis']) // selon ce que vous voulez afficher
+            ->latest()
             ->limit(10)
             ->get()
-            ->map(function ($activity) {
-                return [
-                    'id' => $activity->id,
-                    'titre' => $activity->titre,
-                    'user_name' => $activity->user->name ?? 'N/A',
-                    'project_name' => $activity->project->name ?? 'N/A',
-                    'activity_type' => $activity->activityType->name ?? 'N/A',
-                    'duration' => $activity->duration,
-                    'created_at' => $activity->created_at->diffForHumans(),
-                    'status' => $activity->status,
-                ];
-            })
+            ->map(fn ($activity) => [
+                'id' => $activity->id,
+                'titre' => $activity->titre,
+                'user_name' => $activity->user?->name ?? 'N/A',
+                'project_name' => $activity->project?->name ?? 'N/A',
+                'activity_type' => $activity->activityType?->name ?? 'N/A',
+                'duration' => $activity->duration,
+                'created_at' => $activity->created_at?->diffForHumans() ?? 'N/A',
+                'status' => $activity->status,
+            ])
             ->toArray();
     }
 

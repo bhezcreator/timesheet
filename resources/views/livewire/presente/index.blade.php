@@ -1,7 +1,7 @@
 <div class="py-0">
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Mes présences
+            Mes présences      
         </h2>
     </x-slot>
 
@@ -186,7 +186,7 @@
                     </span>
                 </h3>
                 <button wire:click="exportCsv" 
-                        class="px-4 py-2 text-sm bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 transition-colors flex items-center gap-2">
+                        class="px-4 py-2 text-sm bg-emerald-50 text-emerald-600 rounded-lg cursor-pointer hover:bg-emerald-100 transition-colors flex items-center gap-2">
                     <i class="las la-file-csv"></i>
                     Exporter CSV
                 </button>

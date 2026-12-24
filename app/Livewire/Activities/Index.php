@@ -3,12 +3,14 @@
 namespace App\Livewire\Activities;
 
 use App\Models\Activity;
+use App\Services\TimesheetLockService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\DB;
 
 #[Layout('layouts.app')]
 class Index extends Component
@@ -173,5 +175,28 @@ class Index extends Component
         $this->showDeleteModal = false;
         $this->deleteId = null;
         $this->deleteName = null;
+    }
+
+        public function approve(int $activityId, TimesheetLockService $lockService): void
+    {
+        DB::transaction(function () use ($activityId, $lockService) {
+            $activity = Activity::whereKey($activityId)->lockForUpdate()->firstOrFail();
+
+            if ($activity->status !== 'brouillon') {
+                throw ValidationException::withMessages([
+                    'activity' => 'Seule une activité en brouillon peut être approuvée.',
+                ]);
+            }
+
+            if ($lockService->isDateLocked($activity->activity_date)) {
+                throw ValidationException::withMessages([
+                    'activity' => 'La période de cette activité est clôturée.',
+                ]);
+            }
+
+            $activity->update(['status' => 'approuvé']);
+        });
+
+        session()->flash('success', 'Activité approuvée.');
     }
 }

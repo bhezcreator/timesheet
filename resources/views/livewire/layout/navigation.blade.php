@@ -44,7 +44,7 @@ new class extends Component
             'permission' => 'rapports.voir',
         ],
         [
-            'title' => 'Rapports',
+            'title' => 'Liste des Rapports',
             'icon'  => 'la-list',
             'route' => 'reports.index',
             'permission' => 'Voir_liste_rapport',

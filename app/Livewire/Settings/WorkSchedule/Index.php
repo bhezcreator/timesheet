@@ -19,7 +19,7 @@ class Index extends Component
     public ?int $office_id = null;
     public int $day_of_week = 1;
     public string $start_time = '08:00';
-    public string $end_time = '17:00';
+    public string $end_time = '16:00';
     public int $grace_period = 15;
     public bool $is_active = true;
 
@@ -48,13 +48,9 @@ class Index extends Component
     {
         return [
             'name' => [
-                'required', 
                 'string', 
                 'max:255', 
                 'regex:/^[a-zA-Z0-9\s\- éèà_]+$/',
-                $this->scheduleId 
-                    ? 'unique:work_schedules,name,' . $this->scheduleId 
-                    : 'unique:work_schedules,name'
             ],
             'office_id' => ['required', 'exists:offices,id'],
             'day_of_week' => [
@@ -93,7 +89,6 @@ class Index extends Component
         return [
             'name.required' => 'Le nom de l\'horaire est obligatoire.',
             'name.regex' => 'Le nom ne peut contenir que des lettres, chiffres, espaces, tirets et underscores.',
-            'name.unique' => 'Cet nom d\'horaire existe déjà.',
             'office_id.required' => 'Veuillez sélectionner un bureau.',
             'office_id.exists' => 'Le bureau sélectionné n\'existe pas.',
             'day_of_week.required' => 'Veuillez sélectionner un jour de la semaine.',
@@ -146,18 +141,19 @@ class Index extends Component
             ->when($this->search, function ($query) use ($searchTerm) {
                 $query->where('name', 'like', $searchTerm);
             })
-            ->when($this->filterOffice, function ($query) {
+            ->when($this->filterOffice !== null && $this->filterOffice !== '', function ($query) {
                 $query->where('office_id', $this->filterOffice);
             })
             ->when($this->filterDay !== null && $this->filterDay !== '', function ($query) {
                 $query->where('day_of_week', $this->filterDay);
             })
             ->latest()
-            ->paginate(10);
+            ->paginate(5);
 
         $offices = Office::query()
-            ->orderBy('name')
-            ->get();
+                        ->where('is_active', true)
+                        ->orderBy('name')
+                        ->get();
 
         $daysOfWeek = [
             0 => 'Dimanche',
@@ -319,7 +315,7 @@ class Index extends Component
             'end_time',
             'grace_period',
             'is_active',
-            'scheduleId'
+            'scheduleId',
         ]);
         $this->resetValidation();
     }

@@ -9,6 +9,7 @@
                 Bienvenue {{ $user->name ?? 'Utilisateur' }} ! Voici votre résumé d'activité
             </p>
         </div>
+
         <div class="flex-shrink-0">
             <button
                 wire:click="refresh"
@@ -41,6 +42,7 @@
                     </svg>
                 </div>
             </div>
+
             <div class="mt-2 sm:mt-3 flex items-center text-xs text-gray-500">
                 <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -62,6 +64,7 @@
                     </svg>
                 </div>
             </div>
+
             <div class="mt-2 sm:mt-3 flex items-center text-xs text-gray-500">
                 <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -75,7 +78,9 @@
             <div class="flex items-center justify-between">
                 <div class="flex-1 min-w-0">
                     <p class="text-xs sm:text-sm font-medium text-gray-600 truncate">Total d'heures</p>
-                    <p class="mt-1 sm:mt-2 text-2xl sm:text-3xl font-bold text-gray-900">{{ number_format($totalHours, 1) }}</p>
+                    <p class="mt-1 sm:mt-2 text-2xl sm:text-3xl font-bold text-gray-900">
+                        {{ floor($totalHours) }}h:{{ round(($totalHours - floor($totalHours)) * 60) }}m
+                    </p>
                 </div>
                 <div class="p-2 sm:p-3 bg-orange-100 rounded-lg flex-shrink-0 ml-2 sm:ml-3">
                     <svg class="w-5 h-5 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,31 +88,12 @@
                     </svg>
                 </div>
             </div>
+
             <div class="mt-2 sm:mt-3 flex items-center text-xs text-gray-500">
                 <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="truncate">Ce mois-ci</span>
-            </div>
-        </div>
-
-        <!-- Rapports soumis -->
-        <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow duration-300 p-4 sm:p-5 border border-gray-100">
-            <div class="flex items-center justify-between">
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs sm:text-sm font-medium text-gray-600 truncate">Rapports soumis</p>
-                    <p class="mt-1 sm:mt-2 text-2xl sm:text-3xl font-bold text-gray-900">{{ $submittedReports }}</p>
-                </div>
-                <div class="p-2 sm:p-3 bg-emerald-100 rounded-lg flex-shrink-0 ml-2 sm:ml-3">
-                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 sm:mt-3 flex items-center text-xs text-gray-500">
-                <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 truncate max-w-full">
-                    Approuvés & Soumis
-                </span>
             </div>
         </div>
 
@@ -127,6 +113,26 @@
             <div class="mt-2 sm:mt-3 flex items-center text-xs text-gray-500">
                 <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 truncate max-w-full">
                     En attente de validation
+                </span>
+            </div>
+        </div>
+
+        <!-- Rapports soumis -->
+        <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow duration-300 p-4 sm:p-5 border border-gray-100">
+            <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs sm:text-sm font-medium text-gray-600 truncate">Rapports soumis</p>
+                    <p class="mt-1 sm:mt-2 text-2xl sm:text-3xl font-bold text-gray-900">{{ $submittedReports }}</p>
+                </div>
+                <div class="p-2 sm:p-3 bg-emerald-100 rounded-lg flex-shrink-0 ml-2 sm:ml-3">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-2 sm:mt-3 flex items-center text-xs text-gray-500">
+                <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 truncate max-w-full">
+                    Approuvés & Soumis
                 </span>
             </div>
         </div>
@@ -169,7 +175,7 @@
                         {{ $monthActivities }} ce mois
                     </span>
                     <span class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium bg-orange-100 text-orange-800">
-                        {{ number_format($totalHours, 1) }} heures
+                         {{ floor($totalHours) }}h:{{ round(($totalHours - floor($totalHours)) * 60) }}m
                     </span>
                 </div>
             </div>

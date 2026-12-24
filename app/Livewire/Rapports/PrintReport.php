@@ -86,6 +86,6 @@ class PrintReport extends Component
             'matrix' => $matrix,
             'projectsList' => $projectsList,
             'totalReportHours' => $activities->sum('duration'),
-        ]); // Optionnel : utilise un layout épuré dédié à l'impression
+        ]);
     }
 }

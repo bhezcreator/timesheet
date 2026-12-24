@@ -8,7 +8,7 @@
     <div class="w-full mt-0">
         <!-- Alertes de session -->
         @error('permission')
-            <x-ui.alert type="error" class="mb-4 mt-8">
+            <x-ui.alert type="error" class="mb-0 mt-0">
                 {{ $message }}
             </x-ui.alert>
         @enderror
@@ -58,25 +58,27 @@
                             icon="las la-search"
                         />
                         
-                        <x-ui.forms.select 
-                            wire:model.live="filterOffice" 
-                            placeholder="Filtrer par bureau"
-                        >
-                            <option value="">Tous les bureaux</option>
-                            @foreach($offices as $office)
-                                <option value="{{ $office->id }}">{{ $office->name }}</option>
-                            @endforeach
-                        </x-ui.forms.select>
+            <select
+                wire:model.live="filterOffice"
+                name="filterOffice"
+                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200 focus:outline-none appearance-none cursor-pointer bg-white hover:border-gray-400"
+            >
+                <option value="">Filtrer par bureau</option>
+                @foreach($offices as $office)
+                    <option value="{{ $office->id }}">{{ $office->name }}</option>
+                @endforeach
+            </select>
 
-                        <x-ui.forms.select 
-                            wire:model.live="filterDay" 
-                            placeholder="Filtrer par jour"
-                        >
-                            <option value="">Tous les jours</option>
-                            @foreach($daysOfWeek as $key => $day)
-                                <option value="{{ $key }}">{{ $day }}</option>
-                            @endforeach
-                        </x-ui.forms.select>
+            <select
+                wire:model.live="filterDay"
+                name="filterDay"
+                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200 focus:outline-none appearance-none cursor-pointer bg-white hover:border-gray-400"
+            >
+                <option value="">Filtrer par jour</option>
+                @foreach($daysOfWeek as $key => $day)
+                    <option value="{{ $key }}">{{ $day }}</option>
+                @endforeach
+            </select>
 
                         <div class="flex items-center gap-2">
                             <x-ui.button 

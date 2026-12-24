@@ -54,6 +54,7 @@ class Index extends Component
                 'management' => [
                     'title' => 'Gestion des projets',
                     'content' => "Cette rubrique explique comment créer, modifier et suivre les projets.",
+                    'video' => 'https://www.youtube.com/embed/your-video-id', 
                 ],
                 'activities' => [
                     'title' => 'Suivi des activités',
